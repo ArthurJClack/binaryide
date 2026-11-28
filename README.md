@@ -54,7 +54,9 @@ npm run dist     # build installers for your OS into dist/
 npm run release
 ```
 
-That runs the tests, bumps the patch version, tags it (for example `v0.1.1`) and pushes. The tag kicks off the **Release** GitHub Action, which builds the Windows, Mac and Linux installers and attaches them to a GitHub Release. Installed copies pick it up on their next update check. For a bigger bump use `npm version minor` or `npm version major`, then `git push --follow-tags`.
+That runs the tests, bumps the patch version in `package.json` and pushes to main. The **Release** GitHub Action sees a version that hasn't been released yet, makes the `v0.1.1` (or whatever) tag, builds the Windows, Mac and Linux installers, and publishes them as a GitHub Release once they're all uploaded. Installed copies pick it up on their next update check.
+
+For a bigger bump use `npm version minor` or `npm version major`, then `git push`. Merging a PR that changes the version works too. You can rerun a release from the Actions tab with **Run workflow**.
 
 ## License
 
