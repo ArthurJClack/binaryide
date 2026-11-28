@@ -15,7 +15,7 @@
     "start": "electron .",
     "test": "node --test test/*.test.js",
     "dist": "electron-builder --publish never",
-    "release": "npm test && npm version patch -m \"release v%s\" && git push --follow-tags"
+    "release": "npm test && npm version patch -m \"release v%s\" && git push"
   },
   "dependencies": {
     "electron-updater": "6.8.10"
@@ -41,7 +41,7 @@
         "provider": "github",
         "owner": "ArthurJClack",
         "repo": "binaryide",
-        "releaseType": "release"
+        "releaseType": "draft"
       }
     ],
     "win": {

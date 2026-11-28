@@ -1,33 +1,55 @@
-# Builds installers for Windows, macOS and Linux and publishes them to a GitHub
-# Release whenever a version tag (v0.1.1, v1.0.0, ...) is pushed. Installed copies
-# of BinaryIDE read that release to update themselves.
+# Publishes a release whenever main gets a version in package.json that hasn't
+# been released yet. Bump the version (npm run release), push, done: this makes
+# the v<version> tag, builds Windows/macOS/Linux installers, and publishes them.
+# Installed copies of BinaryIDE update from the newest published release.
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [package.json]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  # Make the release once, up front, so the three build jobs don't race to create it.
-  create-release:
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+      tag: ${{ steps.check.outputs.tag }}
     steps:
-      - name: Create release if missing
+      - uses: actions/checkout@v4
+
+      - name: Make a draft release for this version, unless it's already out
+        id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
         run: |
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "BinaryIDE ${TAG#v}" --generate-notes
+          TAG="v$(node -p "require('./package.json').version")"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          DRAFT=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo missing)
+          if [ "$DRAFT" = "false" ]; then
+            echo "$TAG is already released, nothing to do."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$DRAFT" = "missing" ]; then
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" \
+              --title "BinaryIDE ${TAG#v}" --generate-notes
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
 
   build:
-    needs: create-release
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
@@ -42,9 +64,20 @@ jobs:
       - run: npm ci
       - run: npm test
 
-      - name: Build and publish installers
+      - name: Build installers and upload them to the draft release
         run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # No Apple signing certificate yet: build the Mac app unsigned.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+  # Only go public once every installer is uploaded, so the updater never sees
+  # a half-finished release.
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "${{ needs.prepare.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --draft=false --latest
