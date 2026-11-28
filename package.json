@@ -1,0 +1,97 @@
+{
+  "name": "binaryide",
+  "productName": "BinaryIDE",
+  "version": "0.1.0",
+  "description": "An LC-3 machine code editor that decodes every line and tracks where it lands in memory.",
+  "author": "Arthur Clack",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/ArthurJClack/binaryide",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArthurJClack/binaryide.git"
+  },
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --publish never",
+    "release": "npm test && npm version patch -m \"release v%s\" && git push --follow-tags"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.10"
+  },
+  "devDependencies": {
+    "electron": "45.3.1",
+    "electron-builder": "26.17.0"
+  },
+  "build": {
+    "appId": "com.arthurjclack.binaryide",
+    "productName": "BinaryIDE",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "icon": "build/icon.png",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ArthurJClack",
+        "repo": "binaryide",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "BinaryIDE-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BinaryIDE",
+      "runAfterFinish": true
+    },
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "BinaryIDE-${version}-mac.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "maintainer": "Arthur Clack",
+      "artifactName": "BinaryIDE-${version}-${arch}.${ext}",
+      "syncDesktopName": true
+    }
+  },
+  "desktopName": "binaryide.desktop"
+}

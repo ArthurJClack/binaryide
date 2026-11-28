@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BinaryIDE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><span>LC-3</span> machine code</h1>
+  <div class="doc" id="doc"><span class="dot" title="Unsaved changes"></span><b id="docName">untitled.bin</b></div>
+  <div class="chips" id="chips"></div>
+</header>
+<div id="upd" role="status"><span id="updMsg"></span><button class="btn primary" id="updGo">Restart and update</button><button class="btn" id="updLater">Later</button></div>
+<div class="bar">
+  <button class="btn" id="bOpen" title="Ctrl+O">Open</button>
+  <button class="btn" id="bSave" title="Ctrl+S">Save</button>
+  <button class="btn" id="bExport" title="Ctrl+E · plain 16-bit lines, ready for LC3Tools">Export .bin</button>
+  <span class="sep"></span>
+  <button class="btn primary" id="cBin" title="Ctrl+Shift+C · 16 bits per line, no spaces or comments">Copy binary</button>
+  <button class="btn" id="cAnn" title="Segmented bits with the decoded instruction as a ; comment">Copy with comments</button>
+  <button class="btn" id="cHex" title="4 hex digits per line">Copy hex</button>
+  <span class="sep"></span>
+  <button class="btn" id="segAll" title="Ctrl+Shift+F">Segment all lines</button>
+  <label class="tog" for="auto"><input type="checkbox" id="auto" checked> Space fields as I type</label>
+  <span id="toast" role="status" aria-live="polite"></span>
+</div>
+<main>
+  <div class="ed" id="ed">
+    <div class="cols"><div>Addr</div><div>Machine code</div><div>Decoded</div></div>
+    <div class="rows">
+      <div id="gut"></div>
+      <div class="code"><div id="hl" aria-hidden="true"></div><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Machine code, one 16-bit word per line"></textarea></div>
+      <div id="dec"></div>
+    </div>
+  </div>
+  <aside>
+    <section class="card"><h2>Current line</h2><div id="insp"></div></section>
+    <section class="card"><h2>Opcodes</h2><div class="ref" id="ref"></div>
+      <p class="hint">Click one to add a zeroed template under the current line. The first word in the file is the load address (.ORIG), and every line after it gets its memory address automatically. Lines can also be hex, like <code>x3000</code>. Anything after <code>;</code> is a comment.</p></section>
+  </aside>
+</main>
+<div id="fb"><div class="card"><h2>Copy this</h2><textarea id="fbt" readonly aria-label="Text to copy"></textarea><div><button class="btn" id="fbx">Close</button></div></div></div>
+<script src="lc3.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
